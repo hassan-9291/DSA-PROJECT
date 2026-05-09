@@ -669,7 +669,7 @@ void menuScenarios() {
                 break;
 
             case 6:
-                cout<<"\n  [*] Running Full System Simulation...\n";
+                cout<<"\n Running Full System Simulation...\n";
 
                 divider();
 
