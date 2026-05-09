@@ -1,7 +1,7 @@
 #include "tree.h"
 
 void TreeLayer::divider() const {
-    cout << "  ------------------------------------------------------------\n";
+    cout<<"  ------------------------------------------------------------\n";
 }
 
 float TreeLayer::computeScore(float fire, float smoke, float temp) const {
@@ -21,10 +21,10 @@ void DecisionTree::destroyTree(TreeNode* node) {
 
 void DecisionTree::printTree(TreeNode* node, int depth) const {
     if (!node) return;
-    for (int i = 0; i < depth * 2; i++) cout << " ";
-    cout << "[Z" << node->zoneID << "] " << node->label
-         << " Risk=" << node->riskScore
-         << (node->isActive ? "" : " [OFF]") << "\n";
+    for (int i = 0; i < depth * 2; i++) cout<<" ";
+    cout<<"[Z"<<node->zoneID<<"] "<<node->label
+        <<" Risk="<<node->riskScore
+        <<(node->isActive ? "" : " [OFF]")<<"\n";
     printTree(node->left,  depth + 1);
     printTree(node->right, depth + 1);
 }
@@ -60,10 +60,10 @@ void DecisionTree::insert(int nodeID, int zoneID, float risk, const char* lbl) {
 
 void DecisionTree::display() const {
     if (!root) {
-        cout << "  [T" << label << "] Tree is empty.\n";
+        cout<<"  [T"<<label<<"] Tree is empty.\n";
         return;
     }
-    cout << "  [T" << label << "] Tree Structure:\n";
+    cout<<"  [T"<<label<<"] Tree Structure:\n";
     printTree(root, 0);
 }
 
@@ -134,7 +134,7 @@ void TreeLayer::init() {
 
     T12->insert(1, 0, 0.0f, "GlobalRoot");
 
-    cout << "  [INIT] Tree layer initialised with 12 decision trees.\n";
+    cout<<"  [INIT] Tree layer initialised with 12 decision trees.\n";
 }
 
 void TreeLayer::detectFireRisk(int zoneID, ArrayLayer& arr) {
@@ -142,25 +142,25 @@ void TreeLayer::detectFireRisk(int zoneID, ArrayLayer& arr) {
     float smoke = arr.getSmokeLevel(zoneID);
     float hum   = arr.getHumidity(zoneID);
 
-    cout << "\n  [T7] Fire Risk Detection for Zone " << zoneID << "\n";
+    cout<<"\n  [T7] Fire Risk Detection for Zone "<<zoneID<<"\n";
     divider();
-    cout << "  Temp=" << temp << "C  Smoke=" << smoke << "  Humidity=" << hum << "%\n";
+    cout<<"  Temp="<<temp<<"C  Smoke="<<smoke<<"  Humidity="<<hum<<"%\n";
 
     float fireNorm  = (temp  > 45.0f) ? 1.0f : temp  / 45.0f;
     float smokeNorm = (smoke > 70.0f) ? 1.0f : smoke / 70.0f;
     float tempNorm  = temp / 100.0f;
 
     float score = computeScore(fireNorm, smokeNorm, tempNorm);
-    cout << "  Fire Score = " << score << "\n";
+    cout<<"  Fire Score = "<<score<<"\n";
 
     if (score > 0.6f) {
-        cout << "  [ALERT] HIGH fire risk in Zone " << zoneID << " (Score > 0.6)\n";
+        cout<<"  [ALERT] HIGH fire risk in Zone "<<zoneID<<" (Score > 0.6)\n";
         T7->updateRisk(zoneID, score);
     } else if (score > 0.3f) {
-        cout << "  [WARNING] Moderate fire risk in Zone " << zoneID << "\n";
+        cout<<"  [WARNING] Moderate fire risk in Zone "<<zoneID<<"\n";
         T7->updateRisk(zoneID, score);
     } else {
-        cout << "  [OK] Low fire risk in Zone " << zoneID << "\n";
+        cout<<"  [OK] Low fire risk in Zone "<<zoneID<<"\n";
     }
 
     T7->display();
@@ -171,7 +171,7 @@ float TreeLayer::computeRiskScore(int zoneID, ArrayLayer& arr) {
     float smoke = arr.getSmokeLevel(zoneID);
     float hum   = arr.getHumidity(zoneID);
 
-    cout << "\n  [RISK] Computing risk score for Zone " << zoneID << "\n";
+    cout<<"\n  [RISK] Computing risk score for Zone "<<zoneID<<"\n";
     divider();
 
     float fireNorm  = (temp  > 45.0f) ? 1.0f : temp  / 45.0f;
@@ -180,13 +180,13 @@ float TreeLayer::computeRiskScore(int zoneID, ArrayLayer& arr) {
 
     float score = computeScore(fireNorm, smokeNorm, humRisk);
 
-    cout << "  FireNorm="  << fireNorm
-         << "  SmokeNorm=" << smokeNorm
-         << "  HumRisk="   << humRisk << "\n";
-    cout << "  Risk Score = w1(" << weights[0] << ") x " << fireNorm
-         << " + w2(" << weights[1] << ") x " << smokeNorm
-         << " + w3(" << weights[2] << ") x " << humRisk
-         << " = " << score << "\n";
+    cout<<"  FireNorm=" <<fireNorm
+        <<"  SmokeNorm="<<smokeNorm
+        <<"  HumRisk="  <<humRisk<<"\n";
+    cout<<"  Risk Score = w1("<<weights[0]<<") x "<<fireNorm
+        <<" + w2("<<weights[1]<<") x "<<smokeNorm
+        <<" + w3("<<weights[2]<<") x "<<humRisk
+        <<" = "<<score<<"\n";
 
     T10->updateRisk(zoneID, score);
     return score;
@@ -195,25 +195,25 @@ float TreeLayer::computeRiskScore(int zoneID, ArrayLayer& arr) {
 void TreeLayer::zoneLevelDecision(int zoneID) {
     float risk = T10->getRisk(zoneID);
 
-    cout << "\n  [T10] Zone-Level Decision for Zone " << zoneID << "\n";
+    cout<<"\n  [T10] Zone-Level Decision for Zone "<<zoneID<<"\n";
     divider();
-    cout << "  Current Risk Score = " << risk << "\n";
+    cout<<"  Current Risk Score = "<<risk<<"\n";
 
     if (risk > 0.6f) {
-        cout << "  [ACTION] ACTIVATE local emergency response in Zone " << zoneID << "\n";
+        cout<<"  [ACTION] ACTIVATE local emergency response in Zone "<<zoneID<<"\n";
         T10->updateRisk(zoneID, risk);
         T11->updateRisk(zoneID, risk * 0.8f);
     } else if (risk > 0.3f) {
-        cout << "  [ACTION] Increase surveillance in Zone " << zoneID << "\n";
+        cout<<"  [ACTION] Increase surveillance in Zone "<<zoneID<<"\n";
     } else {
-        cout << "  [ACTION] Maintain normal monitoring in Zone " << zoneID << "\n";
+        cout<<"  [ACTION] Maintain normal monitoring in Zone "<<zoneID<<"\n";
     }
 
     T10->display();
 }
 
 void TreeLayer::regionalDecision() {
-    cout << "\n  [T11] Regional Decision Processing\n";
+    cout<<"\n  [T11] Regional Decision Processing\n";
     divider();
 
     float totalRisk = 0.0f;
@@ -225,37 +225,37 @@ void TreeLayer::regionalDecision() {
     }
 
     float avgRisk = (count > 0) ? totalRisk / count : 0.0f;
-    cout << "  Average Zone Risk = " << avgRisk << "\n";
+    cout<<"  Average Zone Risk = "<<avgRisk<<"\n";
 
     float spreadRate = avgRisk * 1.2f;
-    cout << "  Estimated Fire Spread Rate = " << spreadRate << "\n";
+    cout<<"  Estimated Fire Spread Rate = "<<spreadRate<<"\n";
 
     if (spreadRate > 0.5f) {
-        cout << "  [ESCALATE] Spread rate > 0.5. Escalating to regional alert.\n";
+        cout<<"  [ESCALATE] Spread rate > 0.5. Escalating to regional alert.\n";
         T11->updateRisk(1, spreadRate);
         T12->updateRisk(0, spreadRate);
     } else {
-        cout << "  [OK] Spread rate within limits. No escalation needed.\n";
+        cout<<"  [OK] Spread rate within limits. No escalation needed.\n";
     }
 
     T11->display();
 }
 
 void TreeLayer::globalEmergencyDecision() {
-    cout << "\n  [T12] Global Emergency Decision\n";
+    cout<<"\n  [T12] Global Emergency Decision\n";
     divider();
 
     float totalRisk = 0.0f;
     for (int z = 1; z <= 10; z++)
         totalRisk += T10->getRisk(z);
 
-    cout << "  Total Risk Across All Zones = " << totalRisk << "\n";
+    cout<<"  Total Risk Across All Zones = "<<totalRisk<<"\n";
 
     if (totalRisk > 3.0f) {
-        cout << "  [GLOBAL ALERT] Total risk > 3.0. Activating global emergency.\n";
+        cout<<"  [GLOBAL ALERT] Total risk > 3.0. Activating global emergency.\n";
         T12->updateRisk(0, totalRisk);
     } else {
-        cout << "  [STABLE] Global risk within threshold.\n";
+        cout<<"  [STABLE] Global risk within threshold.\n";
     }
 
     T12->display();
@@ -264,26 +264,26 @@ void TreeLayer::globalEmergencyDecision() {
 void TreeLayer::executeFinalAction() {
     float globalRisk = T12->getRisk(0);
 
-    cout << "\n  [FINAL ACTION] Executing system-wide response\n";
+    cout<<"\n  [FINAL ACTION] Executing system-wide response\n";
     divider();
-    cout << "  Global Risk = " << globalRisk << "\n";
+    cout<<"  Global Risk = "<<globalRisk<<"\n";
 
     if (globalRisk > 3.0f) {
-        cout << "  [EXECUTE] Full evacuation protocol activated.\n";
-        cout << "  [EXECUTE] All firefighting resources deployed.\n";
-        cout << "  [EXECUTE] Emergency services notified.\n";
+        cout<<"  [EXECUTE] Full evacuation protocol activated.\n";
+        cout<<"  [EXECUTE] All firefighting resources deployed.\n";
+        cout<<"  [EXECUTE] Emergency services notified.\n";
     } else if (globalRisk > 1.5f) {
-        cout << "  [EXECUTE] Targeted zone response activated.\n";
-        cout << "  [EXECUTE] Surveillance drones deployed.\n";
+        cout<<"  [EXECUTE] Targeted zone response activated.\n";
+        cout<<"  [EXECUTE] Surveillance drones deployed.\n";
     } else {
-        cout << "  [EXECUTE] Standard monitoring maintained.\n";
+        cout<<"  [EXECUTE] Standard monitoring maintained.\n";
     }
 }
 
 void TreeLayer::allocateResources() {
-    cout << "\n  [T6] Resource Allocation by Zone Priority\n";
+    cout<<"\n  [T6] Resource Allocation by Zone Priority\n";
     divider();
-    cout << "  Zone | Risk  | Priority = Risk x Impact | Allocation\n";
+    cout<<"  Zone | Risk  | Priority = Risk x Impact | Allocation\n";
     divider();
 
     float impact[] = {0.8f, 0.7f, 0.9f, 0.6f, 0.85f,
@@ -292,10 +292,10 @@ void TreeLayer::allocateResources() {
     for (int z = 1; z <= 10; z++) {
         float risk     = T10->getRisk(z);
         float priority = risk * impact[z - 1];
-        cout << "  Z"  << z
-             << "    | " << risk
-             << " | " << priority
-             << "            | " << (priority > 0.4f ? "DEPLOY" : "STANDBY") << "\n";
+        cout<<"  Z" <<z
+            <<"    | "<<risk
+            <<" | "<<priority
+            <<"            | "<<(priority > 0.4f ? "DEPLOY" : "STANDBY")<<"\n";
         T6->updateRisk(z, priority);
     }
 }

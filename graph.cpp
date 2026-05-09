@@ -1,7 +1,7 @@
 #include "graph.h"
 
 void GraphLayer::divider() const {
-    cout << "  ------------------------------------------------------------\n";
+    cout<<"  ------------------------------------------------------------\n";
 }
 
 int GraphLayer::zoneToIdx(int zoneID) const {
@@ -44,7 +44,7 @@ void GraphLayer::init() {
     for (int i = 0; i < edgeCount; i++)
         addEdge(edges[i][0], edges[i][1], costs[i]);
 
-    cout << "  [INIT] Graph layer initialised with " << edgeCount << " edges.\n";
+    cout<<"  [INIT] Graph layer initialised with "<<edgeCount<<" edges.\n";
 }
 
 void GraphLayer::addEdge(int fromZone, int toZone, float cost) {
@@ -65,38 +65,38 @@ void GraphLayer::addEdge(int fromZone, int toZone, float cost) {
 }
 
 void GraphLayer::loadAdjacencyList() {
-    cout << "\n  [G1] Adjacency List Representation:\n";
+    cout<<"\n  [G1] Adjacency List Representation:\n";
     divider();
     for (int i = 0; i < MAX_NODES; i++) {
-        cout << "  Zone " << idxToZone(i) << " -> ";
+        cout<<"  Zone "<<idxToZone(i)<<" -> ";
         AdjNode* cur = adjList[i];
-        if (!cur) { cout << "NULL\n"; continue; }
+        if (!cur) { cout<<"NULL\n"; continue; }
         while (cur) {
-            cout << "Z" << cur->zoneID << "(cost=" << cur->cost << ")";
-            if (cur->next) cout << " -> ";
+            cout<<"Z"<<cur->zoneID<<"(cost="<<cur->cost<<")";
+            if (cur->next) cout<<" -> ";
             cur = cur->next;
         }
-        cout << "\n";
+        cout<<"\n";
     }
 }
 
 void GraphLayer::loadAdjacencyMatrix() {
-    cout << "\n  [G2] Adjacency Matrix Representation:\n";
+    cout<<"\n  [G2] Adjacency Matrix Representation:\n";
     divider();
-    cout << "      ";
+    cout<<"      ";
     for (int i = 0; i < MAX_NODES; i++)
-        cout << " Z" << idxToZone(i);
-    cout << "\n";
+        cout<<" Z"<<idxToZone(i);
+    cout<<"\n";
 
     for (int i = 0; i < MAX_NODES; i++) {
-        cout << "  Z" << idxToZone(i) << " |";
+        cout<<"  Z"<<idxToZone(i)<<" |";
         for (int j = 0; j < MAX_NODES; j++) {
             if (adjMatrix[i][j] == (float)INF_COST)
-                cout << "  . ";
+                cout<<"  . ";
             else
-                cout << "  " << (int)adjMatrix[i][j];
+                cout<<"  "<<(int)adjMatrix[i][j];
         }
-        cout << "\n";
+        cout<<"\n";
     }
 }
 
@@ -108,10 +108,10 @@ void GraphLayer::bfsHelper(int startIdx) const {
     localVisited[startIdx] = true;
     queue[rear++]          = startIdx;
 
-    cout << "  BFS: ";
+    cout<<"  BFS: ";
     while (front < rear) {
         int cur = queue[front++];
-        cout << "Z" << idxToZone(cur) << " ";
+        cout<<"Z"<<idxToZone(cur)<<" ";
 
         AdjNode* adj = adjList[cur];
         while (adj) {
@@ -123,12 +123,12 @@ void GraphLayer::bfsHelper(int startIdx) const {
             adj = adj->next;
         }
     }
-    cout << "\n";
+    cout<<"\n";
 }
 
 void GraphLayer::dfsHelper(int idx) {
     visited[idx] = true;
-    cout << "Z" << idxToZone(idx) << " ";
+    cout<<"Z"<<idxToZone(idx)<<" ";
 
     AdjNode* adj = adjList[idx];
     while (adj) {
@@ -142,10 +142,10 @@ void GraphLayer::dfsHelper(int idx) {
 void GraphLayer::bfsTraversal(int startZone) {
     int si = zoneToIdx(startZone);
     if (si < 0) {
-        cout << "  [ERROR] Invalid zone.\n";
+        cout<<"  [ERROR] Invalid zone.\n";
         return;
     }
-    cout << "\n  [G1] BFS Traversal from Zone " << startZone << "\n";
+    cout<<"\n  [G1] BFS Traversal from Zone "<<startZone<<"\n";
     divider();
     bfsHelper(si);
 }
@@ -153,25 +153,25 @@ void GraphLayer::bfsTraversal(int startZone) {
 void GraphLayer::dfsTraversal(int startZone) {
     int si = zoneToIdx(startZone);
     if (si < 0) {
-        cout << "  [ERROR] Invalid zone.\n";
+        cout<<"  [ERROR] Invalid zone.\n";
         return;
     }
-    cout << "\n  [G1] DFS Traversal from Zone " << startZone << "\n";
+    cout<<"\n  [G1] DFS Traversal from Zone "<<startZone<<"\n";
     divider();
     resetVisited();
-    cout << "  DFS: ";
+    cout<<"  DFS: ";
     dfsHelper(si);
-    cout << "\n";
+    cout<<"\n";
 }
 
 void GraphLayer::bfsFireSpread(int startZone) {
     int si = zoneToIdx(startZone);
     if (si < 0) {
-        cout << "  [ERROR] Invalid zone.\n";
+        cout<<"  [ERROR] Invalid zone.\n";
         return;
     }
 
-    cout << "\n  [FIRE SPREAD] BFS Fire Spread Simulation from Zone " << startZone << "\n";
+    cout<<"\n  [FIRE SPREAD] BFS Fire Spread Simulation from Zone "<<startZone<<"\n";
     divider();
 
     bool localVisited[MAX_NODES] = {};
@@ -183,12 +183,12 @@ void GraphLayer::bfsFireSpread(int startZone) {
     queue[rear++]    = si;
 
     setFireLevel(startZone, 1.0f);
-    cout << "  Level 0 (Origin): Z" << startZone << " [FireLevel=1.0]\n";
+    cout<<"  Level 0 (Origin): Z"<<startZone<<" [FireLevel=1.0]\n";
 
     while (front < rear) {
         int levelSize = rear - front;
         level++;
-        cout << "  Level " << level << " (Spread): ";
+        cout<<"  Level "<<level<<" (Spread): ";
 
         for (int l = 0; l < levelSize; l++) {
             int cur   = queue[front++];
@@ -205,14 +205,14 @@ void GraphLayer::bfsFireSpread(int startZone) {
                     fireLevel[ni]    = spreadFire;
 
                     float updatedCost = adj->cost * (1.0f + spreadFire);
-                    cout << "Z" << adj->zoneID
-                         << "(fire=" << spreadFire
-                         << ",pathCost=" << updatedCost << ") ";
+                    cout<<"Z"<<adj->zoneID
+                        <<"(fire="<<spreadFire
+                        <<",pathCost="<<updatedCost<<") ";
                 }
                 adj = adj->next;
             }
         }
-        cout << "\n";
+        cout<<"\n";
         if (front >= rear) break;
     }
 }
@@ -222,11 +222,11 @@ void GraphLayer::computeSafePath(int srcZone, int dstZone) {
     int di = zoneToIdx(dstZone);
 
     if (si < 0 || di < 0) {
-        cout << "  [ERROR] Invalid zone IDs.\n";
+        cout<<"  [ERROR] Invalid zone IDs.\n";
         return;
     }
 
-    cout << "\n  [PATH] Computing safe path from Z" << srcZone << " to Z" << dstZone << "\n";
+    cout<<"\n  [PATH] Computing safe path from Z"<<srcZone<<" to Z"<<dstZone<<"\n";
     divider();
 
     float dist[MAX_NODES];
@@ -264,7 +264,7 @@ void GraphLayer::computeSafePath(int srcZone, int dstZone) {
     }
 
     if (dist[di] == (float)INF_COST) {
-        cout << "  [NO PATH] No safe route from Z" << srcZone << " to Z" << dstZone << "\n";
+        cout<<"  [NO PATH] No safe route from Z"<<srcZone<<" to Z"<<dstZone<<"\n";
         return;
     }
 
@@ -276,24 +276,24 @@ void GraphLayer::computeSafePath(int srcZone, int dstZone) {
         cur = prev[cur];
     }
 
-    cout << "  Safe Path: ";
+    cout<<"  Safe Path: ";
     for (int i = pathLen - 1; i >= 0; i--) {
-        cout << "Z" << idxToZone(path[i]);
-        if (i > 0) cout << " -> ";
+        cout<<"Z"<<idxToZone(path[i]);
+        if (i > 0) cout<<" -> ";
     }
-    cout << "\n  Total Cost = " << dist[di] << "\n";
+    cout<<"\n  Total Cost = "<<dist[di]<<"\n";
 }
 
 void GraphLayer::updateBlockedRoutes(int zoneID) {
     int idx = zoneToIdx(zoneID);
     if (idx < 0) {
-        cout << "  [ERROR] Invalid zone.\n";
+        cout<<"  [ERROR] Invalid zone.\n";
         return;
     }
 
     blocked[idx] = !blocked[idx];
-    cout << "\n  [ROUTE] Zone " << zoneID
-         << (blocked[idx] ? " BLOCKED" : " UNBLOCKED") << "\n";
+    cout<<"\n  [ROUTE] Zone "<<zoneID
+        <<(blocked[idx] ? " BLOCKED" : " UNBLOCKED")<<"\n";
 
     AdjNode* adj = adjList[idx];
     while (adj) {
@@ -309,8 +309,8 @@ void GraphLayer::updateBlockedRoutes(int zoneID) {
             cur = cur->next;
         }
     }
-    cout << "  [ROUTE] All edges through Zone " << zoneID
-         << (blocked[idx] ? " marked blocked.\n" : " re-opened.\n");
+    cout<<"  [ROUTE] All edges through Zone "<<zoneID
+        <<(blocked[idx] ? " marked blocked.\n" : " re-opened.\n");
 }
 
 void GraphLayer::setFireLevel(int zoneID, float level) {

@@ -1,23 +1,19 @@
 #include "hashs.h"
 
-void HashLayer::divider() const {
-    cout << "  ------------------------------------------------------------\n";
-}
-
 int HashLayer::hashFunction(int key) const {
-    // Time complexity: O(1)
+    //calc index
     return key % HASH_TABLE_SIZE;
 }
 
 HashLayer::HashLayer() : cacheHead(0) {
-    for (int i = 0; i < HASH_TABLE_SIZE; i++)
+    for(int i=0; i<HASH_TABLE_SIZE; i++)
         collisionTable[i] = nullptr;
 }
 
 HashLayer::~HashLayer() {
-    for (int i = 0; i < HASH_TABLE_SIZE; i++) {
+    for(int i=0; i<HASH_TABLE_SIZE; i++) {
         ChainNode* cur = collisionTable[i];
-        while (cur) {
+        while(cur) {
             ChainNode* tmp = cur->next;
             delete cur;
             cur = tmp;
@@ -26,29 +22,31 @@ HashLayer::~HashLayer() {
     }
 }
 
+void HashLayer::divider() const {
+    cout<<"  ------------------------------------------------------------"<<endl;
+}
+
 void HashLayer::init() {
-    int   zones[] = {1, 2, 3, 4, 5};
-    float temps[] = {25.0f, 26.0f, 24.0f, 27.0f, 25.0f};
-    float smoke[] = {0.0f,  0.0f,  0.0f,  0.0f,  0.0f};
-
-    for (int i = 0; i < 5; i++)
+    int zones[] = {1,2,3,4,5};
+    float temps[] = {25.0f,26.0f,24.0f,27.0f,25.0f};
+    float smoke[] = {0.0f,0.0f,0.0f,0.0f,0.0f};
+    for(int i=0; i<5; i++)
         insertData(zones[i], temps[i], smoke[i]);
-
-    cout << "  [INIT] Hash layer initialised with 5 baseline zone records.\n";
+    cout<<"  [INIT] hash layer ready with 5 zones"<<endl;
 }
 
 void HashLayer::addToCache(int zoneID, float temp, float smoke) {
-    // Circular cache using mod - O(1)
+    //circular cache just overwrite old
     cache[cacheHead].zoneID      = zoneID;
     cache[cacheHead].temperature = temp;
     cache[cacheHead].smokeLevel  = smoke;
     cache[cacheHead].valid       = true;
-    cacheHead = (cacheHead + 1) % CACHE_SIZE;
+    cacheHead = (cacheHead+1) % CACHE_SIZE;
 }
 
 bool HashLayer::findInCache(int zoneID, float& temp, float& smoke) const {
-    for (int i = 0; i < CACHE_SIZE; i++) {
-        if (cache[i].valid && cache[i].zoneID == zoneID) {
+    for(int i=0; i<CACHE_SIZE; i++) {
+        if(cache[i].valid && cache[i].zoneID==zoneID) {
             temp  = cache[i].temperature;
             smoke = cache[i].smokeLevel;
             return true;
@@ -58,129 +56,105 @@ bool HashLayer::findInCache(int zoneID, float& temp, float& smoke) const {
 }
 
 void HashLayer::insertData(int zoneID, float temp, float smoke) {
-    // Hash insert - O(1) average, O(n) worst case with chaining
     int idx = hashFunction(zoneID);
+    cout<<"  [H1] zone "<<zoneID<<" -> index "<<zoneID<<" mod "<<HASH_TABLE_SIZE<<" = "<<idx<<endl;
 
-    cout << "  [H1] Insert Zone " << zoneID
-         << " -> Index = " << zoneID << " mod " << HASH_TABLE_SIZE
-         << " = " << idx << "\n";
-
-    if (!primaryTable[idx].isOccupied) {
+    if(!primaryTable[idx].isOccupied) {
         primaryTable[idx] = ZoneData(zoneID, temp, smoke);
-        cout << "  [H1] Stored at index " << idx << "\n";
-    } else if (primaryTable[idx].zoneID == zoneID) {
+        cout<<"  [H1] stored at index "<<idx<<endl;
+    } else if(primaryTable[idx].zoneID==zoneID) {
+        //same zone just update
         primaryTable[idx].temperature = temp;
         primaryTable[idx].smokeLevel  = smoke;
-        cout << "  [H1] Updated existing entry at index " << idx << "\n";
+        cout<<"  [H1] updated zone "<<zoneID<<" at index "<<idx<<endl;
     } else {
-        // Collision - store in chaining table H2
-        cout << "  [H2] Collision at index " << idx
-             << " (Zone " << primaryTable[idx].zoneID << " already there)"
-             << " -> chaining\n";
-
+        //collision go to chain
+        cout<<"  [H2] collision at "<<idx<<" zone "<<primaryTable[idx].zoneID<<" already there"<<endl;
         ChainNode* cur = collisionTable[idx];
-        while (cur) {
-            if (cur->data.zoneID == zoneID) {
+        while(cur) {
+            if(cur->data.zoneID==zoneID) {
                 cur->data.temperature = temp;
                 cur->data.smokeLevel  = smoke;
-                cout << "  [H2] Updated existing chain node for Zone " << zoneID << "\n";
+                cout<<"  [H2] updated chain node zone "<<zoneID<<endl;
                 addToCache(zoneID, temp, smoke);
                 return;
             }
             cur = cur->next;
         }
-
-        ChainNode* node  = new ChainNode(zoneID, temp, smoke);
-        node->next       = collisionTable[idx];
+        ChainNode* node     = new ChainNode(zoneID, temp, smoke);
+        node->next          = collisionTable[idx];
         collisionTable[idx] = node;
-        cout << "  [H2] Zone " << zoneID << " added to collision chain at index " << idx << "\n";
+        cout<<"  [H2] zone "<<zoneID<<" chained at index "<<idx<<endl;
     }
-
     addToCache(zoneID, temp, smoke);
 }
 
 void HashLayer::retrieveData(int zoneID) {
-    // Check cache first - O(1)
     float cachedTemp, cachedSmoke;
-    if (findInCache(zoneID, cachedTemp, cachedSmoke)) {
-        cout << "\n  [H3] Cache HIT for Zone " << zoneID << "\n";
+    if(findInCache(zoneID, cachedTemp, cachedSmoke)) {
+        //found in cache fast
+        cout<<"\n  [H3] cache hit zone "<<zoneID<<endl;
         divider();
-        cout << "  Zone=" << zoneID
-             << " Temp=" << cachedTemp
-             << " Smoke=" << cachedSmoke << "\n";
+        cout<<"  zone="<<zoneID<<" temp="<<cachedTemp<<" smoke="<<cachedSmoke<<endl;
         return;
     }
-
-    cout << "\n  [H3] Cache MISS for Zone " << zoneID << " -> checking primary table\n";
+    cout<<"\n  [H3] cache miss zone "<<zoneID<<" check primary table"<<endl;
     divider();
-
     int idx = hashFunction(zoneID);
-
-    if (primaryTable[idx].isOccupied && primaryTable[idx].zoneID == zoneID) {
-        cout << "  [H1] Found at index " << idx << "\n";
-        cout << "  Zone=" << zoneID
-             << " Temp=" << primaryTable[idx].temperature
-             << " Smoke=" << primaryTable[idx].smokeLevel << "\n";
+    if(primaryTable[idx].isOccupied && primaryTable[idx].zoneID==zoneID) {
+        cout<<"  [H1] found at index "<<idx<<endl;
+        cout<<"  zone="<<zoneID<<" temp="<<primaryTable[idx].temperature<<" smoke="<<primaryTable[idx].smokeLevel<<endl;
         addToCache(zoneID, primaryTable[idx].temperature, primaryTable[idx].smokeLevel);
         return;
     }
-
-    // Check collision chain H2
+    //check chain
     ChainNode* cur = collisionTable[idx];
-    while (cur) {
-        if (cur->data.zoneID == zoneID) {
-            cout << "  [H2] Found in collision chain at index " << idx << "\n";
-            cout << "  Zone=" << zoneID
-                 << " Temp=" << cur->data.temperature
-                 << " Smoke=" << cur->data.smokeLevel << "\n";
+    while(cur) {
+        if(cur->data.zoneID==zoneID) {
+            cout<<"  [H2] found in chain index "<<idx<<endl;
+            cout<<"  zone="<<zoneID<<" temp="<<cur->data.temperature<<" smoke="<<cur->data.smokeLevel<<endl;
             addToCache(zoneID, cur->data.temperature, cur->data.smokeLevel);
             return;
         }
         cur = cur->next;
     }
-
-    cout << "  [NOT FOUND] Zone " << zoneID << " not in hash table.\n";
+    cout<<"  [NOT FOUND] zone "<<zoneID<<" not in table"<<endl;
 }
 
 void HashLayer::handleCollisions() {
-    cout << "\n  [H2] Collision Chain Report\n";
+    cout<<"\n  [H2] collision chain report"<<endl;
     divider();
-
     bool found = false;
-    for (int i = 0; i < HASH_TABLE_SIZE; i++) {
-        if (collisionTable[i]) {
+    for(int i=0; i<HASH_TABLE_SIZE; i++) {
+        if(collisionTable[i]) {
             found = true;
-            cout << "  Index " << i << " (primary: Zone "
-                 << primaryTable[i].zoneID << ") -> chain: ";
+            cout<<"  index "<<i<<" primary zone "<<primaryTable[i].zoneID<<" -> chain: ";
             ChainNode* cur = collisionTable[i];
-            while (cur) {
-                cout << "Zone " << cur->data.zoneID;
-                if (cur->next) cout << " -> ";
+            while(cur) {
+                cout<<"zone "<<cur->data.zoneID;
+                if(cur->next) cout<<" -> ";
                 cur = cur->next;
             }
-            cout << "\n";
+            cout<<endl;
         }
     }
-
-    if (!found)
-        cout << "  [OK] No collisions in current table.\n";
+    if(!found)
+        cout<<"  [OK] no collision in table"<<endl;
 }
 
 void HashLayer::updateCache(int zoneID) {
-    int idx = hashFunction(zoneID);
-
+    int idx   = hashFunction(zoneID);
     float temp  = 0.0f;
     float smoke = 0.0f;
-    bool  found = false;
-
-    if (primaryTable[idx].isOccupied && primaryTable[idx].zoneID == zoneID) {
+    bool found  = false;
+    if(primaryTable[idx].isOccupied && primaryTable[idx].zoneID==zoneID) {
         temp  = primaryTable[idx].temperature;
         smoke = primaryTable[idx].smokeLevel;
         found = true;
     } else {
         ChainNode* cur = collisionTable[idx];
-        while (cur) {
-            if (cur->data.zoneID == zoneID) {
+        while(cur) {
+            if(cur->data.zoneID==zoneID) {
                 temp  = cur->data.temperature;
                 smoke = cur->data.smokeLevel;
                 found = true;
@@ -189,58 +163,50 @@ void HashLayer::updateCache(int zoneID) {
             cur = cur->next;
         }
     }
-
-    if (found) {
+    if(found) {
         addToCache(zoneID, temp, smoke);
-        cout << "  [H3] Cache updated for Zone " << zoneID
-             << " Temp=" << temp << " Smoke=" << smoke << "\n";
+        cout<<"  [H3] cache updated zone "<<zoneID<<" temp="<<temp<<" smoke="<<smoke<<endl;
     } else {
-        cout << "  [ERROR] Zone " << zoneID << " not found. Cannot update cache.\n";
+        cout<<"  [ERROR] zone "<<zoneID<<" not found cant update cache"<<endl;
     }
 }
 
 void HashLayer::viewIndexTable() {
-    cout << "\n  [H1] Primary Hash Table\n";
+    cout<<"\n  [H1] primary hash table"<<endl;
     divider();
-    cout << "  Index | Zone | Temp   | Smoke  | Status\n";
+    cout<<"  index | zone | temp | smoke | status"<<endl;
     divider();
-
-    for (int i = 0; i < HASH_TABLE_SIZE; i++) {
-        cout << "  [" << i << "]   | ";
-        if (primaryTable[i].isOccupied) {
-            cout << "Z" << primaryTable[i].zoneID
-                 << "   | " << primaryTable[i].temperature
-                 << "C  | " << primaryTable[i].smokeLevel
-                 << "    | OCCUPIED";
+    for(int i=0; i<HASH_TABLE_SIZE; i++) {
+        cout<<"  ["<<i<<"]   | ";
+        if(primaryTable[i].isOccupied) {
+            cout<<"z"<<primaryTable[i].zoneID
+                <<" | "<<primaryTable[i].temperature
+                <<"c | "<<primaryTable[i].smokeLevel
+                <<" | occupied";
         } else {
-            cout << "--   | --      | --     | empty";
+            cout<<"-- | -- | -- | empty";
         }
-        if (collisionTable[i])
-            cout << " [+chain]";
-        cout << "\n";
+        if(collisionTable[i]) cout<<" [+chain]";
+        cout<<endl;
     }
-
-    cout << "\n  [H3] Cache (most recent " << CACHE_SIZE << " accesses)\n";
+    cout<<"\n  [H3] cache last "<<CACHE_SIZE<<" access"<<endl;
     divider();
-    for (int i = 0; i < CACHE_SIZE; i++) {
-        cout << "  Slot " << i << ": ";
-        if (cache[i].valid)
-            cout << "Zone=" << cache[i].zoneID
-                 << " Temp=" << cache[i].temperature
-                 << " Smoke=" << cache[i].smokeLevel << "\n";
+    for(int i=0; i<CACHE_SIZE; i++) {
+        cout<<"  slot "<<i<<": ";
+        if(cache[i].valid)
+            cout<<"zone="<<cache[i].zoneID<<" temp="<<cache[i].temperature<<" smoke="<<cache[i].smokeLevel<<endl;
         else
-            cout << "empty\n";
+            cout<<"empty"<<endl;
     }
 }
 
 float HashLayer::getTemperature(int zoneID) const {
     int idx = hashFunction(zoneID);
-    if (primaryTable[idx].isOccupied && primaryTable[idx].zoneID == zoneID)
+    if(primaryTable[idx].isOccupied && primaryTable[idx].zoneID==zoneID)
         return primaryTable[idx].temperature;
-
     ChainNode* cur = collisionTable[idx];
-    while (cur) {
-        if (cur->data.zoneID == zoneID) return cur->data.temperature;
+    while(cur) {
+        if(cur->data.zoneID==zoneID) return cur->data.temperature;
         cur = cur->next;
     }
     return 0.0f;
@@ -248,12 +214,11 @@ float HashLayer::getTemperature(int zoneID) const {
 
 float HashLayer::getSmokeLevel(int zoneID) const {
     int idx = hashFunction(zoneID);
-    if (primaryTable[idx].isOccupied && primaryTable[idx].zoneID == zoneID)
+    if(primaryTable[idx].isOccupied && primaryTable[idx].zoneID==zoneID)
         return primaryTable[idx].smokeLevel;
-
     ChainNode* cur = collisionTable[idx];
-    while (cur) {
-        if (cur->data.zoneID == zoneID) return cur->data.smokeLevel;
+    while(cur) {
+        if(cur->data.zoneID==zoneID) return cur->data.smokeLevel;
         cur = cur->next;
     }
     return 0.0f;

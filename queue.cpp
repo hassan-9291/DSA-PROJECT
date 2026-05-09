@@ -1,7 +1,7 @@
 #include "queue.h"
 
 void QueueLayer::divider() const {
-    cout << "  ------------------------------------------------------------\n";
+    cout<<"  ------------------------------------------------------------\n";
 }
 
 SimpleQueue::SimpleQueue(int lbl)
@@ -9,7 +9,7 @@ SimpleQueue::SimpleQueue(int lbl)
 
 bool SimpleQueue::enqueue(const Task& t) {
     if (isFull()) {
-        cout << "  [Q" << label << "] Queue full. Cannot enqueue task " << t.taskID << "\n";
+        cout<<"  [Q"<<label<<"] Queue full. Cannot enqueue task "<<t.taskID<<"\n";
         return false;
     }
     data[rear] = t;
@@ -39,17 +39,17 @@ int  SimpleQueue::getLabel() const { return label; }
 
 void SimpleQueue::display() const {
     if (isEmpty()) {
-        cout << "  [Q" << label << "] Empty.\n";
+        cout<<"  [Q"<<label<<"] Empty.\n";
         return;
     }
-    cout << "  [Q" << label << "] Tasks (" << count << "):\n";
+    cout<<"  [Q"<<label<<"] Tasks ("<<count<<"):\n";
     for (int i = 0; i < count; i++) {
         int idx = (front + i) % MAX_QUEUE_SIZE;
-        cout << "  -> TaskID=" << data[idx].taskID
-             << " Zone="     << data[idx].zoneID
-             << " Priority=" << data[idx].priority
-             << " Val="      << data[idx].sensorValue
-             << (data[idx].isPaused ? " [PAUSED]" : "") << "\n";
+        cout<<"  -> TaskID="<<data[idx].taskID
+            <<" Zone="    <<data[idx].zoneID
+            <<" Priority="<<data[idx].priority
+            <<" Val="     <<data[idx].sensorValue
+            <<(data[idx].isPaused ? " [PAUSED]" : "")<<"\n";
     }
 }
 
@@ -70,8 +70,7 @@ void PriorityQueue::bubbleUp(int idx) {
             data[idx]     = tmp;
             idx = parent;
         } else break;
-    }
-}
+    }}
 
 void PriorityQueue::bubbleDown(int idx) {
     while (true) {
@@ -88,12 +87,11 @@ void PriorityQueue::bubbleDown(int idx) {
             data[idx]      = tmp;
             idx = largest;
         } else break;
-    }
-}
+    }}
 
 bool PriorityQueue::enqueue(const Task& t) {
     if (isFull()) {
-        cout << "  [Q" << label << "] Priority queue full.\n";
+        cout<<"  [Q"<<label<<"] Priority queue full.\n";
         return false;
     }
     data[count] = t;
@@ -123,15 +121,15 @@ int  PriorityQueue::getCount() const { return count; }
 
 void PriorityQueue::display() const {
     if (isEmpty()) {
-        cout << "  [Q" << label << "] Empty.\n";
+        cout<<"  [Q"<<label<<"] Empty.\n";
         return;
     }
-    cout << "  [Q" << label << "] Priority Queue (" << count << " tasks, highest first):\n";
+    cout<<"  [Q"<<label<<"] Priority Queue ("<<count<<" tasks, highest first):\n";
     for (int i = 0; i < count; i++) {
-        cout << "  -> TaskID=" << data[i].taskID
-             << " Zone="     << data[i].zoneID
-             << " Priority=" << data[i].priority
-             << " Val="      << data[i].sensorValue << "\n";
+        cout<<"  -> TaskID="<<data[i].taskID
+            <<" Zone="    <<data[i].zoneID
+            <<" Priority="<<data[i].priority
+            <<" Val="     <<data[i].sensorValue<<"\n";
     }
 }
 
@@ -160,25 +158,25 @@ void QueueLayer::init() {
         Q1->enqueue(t);
     }
 
-    cout << "  [INIT] Queue layer initialised with 5 routine tasks.\n";
+    cout<<"  [INIT] Queue layer initialised with 5 routine tasks.\n";
 }
 
 void QueueLayer::addRoutineTask(int zoneID) {
     Task t(taskCounter++, zoneID, 1, 0.0f);
     if (Q1->enqueue(t))
-        cout << "  [Q1] Routine task added: TaskID=" << t.taskID << " Zone=" << zoneID << "\n";
+        cout<<"  [Q1] Routine task added: TaskID="<<t.taskID<<" Zone="<<zoneID<<"\n";
 }
 
 void QueueLayer::addSurveillanceTask(int zoneID) {
     Task t(taskCounter++, zoneID, 2, 0.0f);
     if (Q2->enqueue(t))
-        cout << "  [Q2] Surveillance task added: TaskID=" << t.taskID << " Zone=" << zoneID << "\n";
+        cout<<"  [Q2] Surveillance task added: TaskID="<<t.taskID<<" Zone="<<zoneID<<"\n";
 }
 
 void QueueLayer::addEmergencyTask(int zoneID) {
     Task t(taskCounter++, zoneID, 10, 0.0f);
     if (Q3->enqueue(t))
-        cout << "  [Q3] Emergency task added: TaskID=" << t.taskID << " Zone=" << zoneID << " Priority=10\n";
+        cout<<"  [Q3] Emergency task added: TaskID="<<t.taskID<<" Zone="<<zoneID<<" Priority=10\n";
 }
 
 void QueueLayer::addMultiFactorTask(int zoneID, float temp, float smoke) {
@@ -186,93 +184,93 @@ void QueueLayer::addMultiFactorTask(int zoneID, float temp, float smoke) {
     int   pri      = (combined > 50.0f) ? 8 : 4;
     Task  t(taskCounter++, zoneID, pri, combined);
     if (Q4->enqueue(t))
-        cout << "  [Q4] Multi-factor task added: Zone=" << zoneID
-             << " CombinedVal=" << combined << " Priority=" << pri << "\n";
+        cout<<"  [Q4] Multi-factor task added: Zone="<<zoneID
+            <<" CombinedVal="<<combined<<" Priority="<<pri<<"\n";
 }
 
 void QueueLayer::triggerEmergency(int zoneID) {
-    cout << "\n  [EMERGENCY] Triggering emergency for Zone " << zoneID << "\n";
+    cout<<"\n  [EMERGENCY] Triggering emergency for Zone "<<zoneID<<"\n";
     divider();
     Task t(taskCounter++, zoneID, 10, 99.0f);
     Q3->enqueue(t);
-    cout << "  [Q3] Emergency task enqueued with Priority=10\n";
+    cout<<"  [Q3] Emergency task enqueued with Priority=10\n";
 
     Task routine;
     if (Q1->peek(routine)) {
-        cout << "  [Q1] Routine processing paused. Emergency takes priority.\n";
+        cout<<"  [Q1] Routine processing paused. Emergency takes priority.\n";
     }
 }
 
 void QueueLayer::priorityFireResponse() {
-    cout << "\n  [FIRE RESPONSE] Processing emergency queue first...\n";
+    cout<<"\n  [FIRE RESPONSE] Processing emergency queue first...\n";
     divider();
 
     if (Q3->isEmpty()) {
-        cout << "  [Q3] No emergency tasks pending.\n";
+        cout<<"  [Q3] No emergency tasks pending.\n";
         return;
     }
 
     Task t;
     int processed = 0;
     while (Q3->dequeue(t)) {
-        cout << "  [PROCESSED] TaskID=" << t.taskID
-             << " Zone=" << t.zoneID
-             << " Priority=" << t.priority << "\n";
+        cout<<"  [PROCESSED] TaskID="<<t.taskID
+            <<" Zone="<<t.zoneID
+            <<" Priority="<<t.priority<<"\n";
         processed++;
     }
-    cout << "  [DONE] " << processed << " emergency tasks processed.\n";
+    cout<<"  [DONE] "<<processed<<" emergency tasks processed.\n";
 }
 
 void QueueLayer::processTasks() {
     if (systemPaused) {
-        cout << "  [PAUSED] System is paused. Resume before processing.\n";
+        cout<<"  [PAUSED] System is paused. Resume before processing.\n";
         return;
     }
 
-    cout << "\n  [PROCESS] Processing all queues (Emergency first)...\n";
+    cout<<"\n  [PROCESS] Processing all queues (Emergency first)...\n";
     divider();
 
     Task t;
     int total = 0;
 
-    cout << "  -- Q3 Emergency --\n";
+    cout<<"  -- Q3 Emergency --\n";
     while (Q3->dequeue(t)) {
-        cout << "  [Q3] TaskID=" << t.taskID << " Zone=" << t.zoneID << " Priority=" << t.priority << "\n";
+        cout<<"  [Q3] TaskID="<<t.taskID<<" Zone="<<t.zoneID<<" Priority="<<t.priority<<"\n";
         total++;
     }
 
-    cout << "  -- Q2 Surveillance --\n";
+    cout<<"  -- Q2 Surveillance --\n";
     while (Q2->dequeue(t)) {
-        cout << "  [Q2] TaskID=" << t.taskID << " Zone=" << t.zoneID << "\n";
+        cout<<"  [Q2] TaskID="<<t.taskID<<" Zone="<<t.zoneID<<"\n";
         total++;
     }
 
-    cout << "  -- Q4 Multi-Factor --\n";
+    cout<<"  -- Q4 Multi-Factor --\n";
     while (Q4->dequeue(t)) {
-        cout << "  [Q4] TaskID=" << t.taskID << " Zone=" << t.zoneID << " Val=" << t.sensorValue << "\n";
+        cout<<"  [Q4] TaskID="<<t.taskID<<" Zone="<<t.zoneID<<" Val="<<t.sensorValue<<"\n";
         total++;
     }
 
-    cout << "  -- Q1 Routine --\n";
+    cout<<"  -- Q1 Routine --\n";
     while (Q1->dequeue(t)) {
-        cout << "  [Q1] TaskID=" << t.taskID << " Zone=" << t.zoneID << "\n";
+        cout<<"  [Q1] TaskID="<<t.taskID<<" Zone="<<t.zoneID<<"\n";
         total++;
     }
 
-    cout << "  [DONE] " << total << " tasks processed.\n";
+    cout<<"  [DONE] "<<total<<" tasks processed.\n";
 }
 
 void QueueLayer::pauseResumeTasks() {
     systemPaused = !systemPaused;
     if (systemPaused) {
-        cout << "  [PAUSED] Task processing paused. Emergency queue still active.\n";
+        cout<<"  [PAUSED] Task processing paused. Emergency queue still active.\n";
 
         Task t;
         if (Q1->peek(t)) {
-            cout << "  [Q1] Next routine task on hold: TaskID=" << t.taskID << " Zone=" << t.zoneID << "\n";
+            cout<<"  [Q1] Next routine task on hold: TaskID="<<t.taskID<<" Zone="<<t.zoneID<<"\n";
         }
     } else {
-        cout << "  [RESUMED] Task processing resumed.\n";
+        cout<<"  [RESUMED] Task processing resumed.\n";
         divider();
         Q1->display();
         Q2->display();
