@@ -60,10 +60,10 @@ void SinglyList::insertHead(int zoneID, float value, int timestamp) {
 
 void SinglyList::traverseForward() const {
     if (!head) {
-        cout<<"  [L"<<label<<"] List is empty.\n";
+        cout<< "  ";
         return;
     }
-    cout<<"  [L"<<label<<"] Forward Traversal ("<<size<<" nodes):\n";
+    cout<< "  "<<size<<" nodes):\n";
     EventNode* cur = head;
     int idx = 0;
     while (cur) {
@@ -163,10 +163,10 @@ void DoublyList::insertTail(int zoneID, float value, int timestamp) {
 
 void DoublyList::traverseForward() const {
     if (!head) {
-        cout<<"  [L"<<label<<"] List is empty.\n";
+        cout<< "  ";
         return;
     }
-    cout<<"  [L"<<label<<"] Forward Traversal ("<<size<<" nodes):\n";
+    cout<< "  "<<size<<" nodes):\n";
     DEventNode* cur = head;
     int idx = 0;
     while (cur) {
@@ -180,10 +180,10 @@ void DoublyList::traverseForward() const {
 
 void DoublyList::traverseBackward() const {
     if (!tail) {
-        cout<<"  [L"<<label<<"] List is empty.\n";
+        cout<< "  ";
         return;
     }
-    cout<<"  [L"<<label<<"] Backward Traversal ("<<size<<" nodes):\n";
+    cout<< "  "<<size<<" nodes):\n";
     DEventNode* cur = tail;
     int idx = size - 1;
     while (cur) {
@@ -201,12 +201,12 @@ void DoublyList::correctNode(int timestamp, float newValue) {
         if (cur->timestamp == timestamp) {
             cur->value       = newValue;
             cur->isCorrected = true;
-            cout<<"  [L"<<label<<"] Node T="<<timestamp<<" corrected to "<<newValue<<"\n";
+            cout<< "  "<<timestamp<<" corrected to "<<newValue<<"\n";
             return;
         }
         cur = cur->next;
     }
-    cout<<"  [L"<<label<<"] Timestamp "<<timestamp<<" not found.\n";
+    cout<< "  "<<timestamp<<" not found.\n";
 }
 
 void DoublyList::forwardCorrect(int timestamp, float delta) {
@@ -220,7 +220,7 @@ void DoublyList::forwardCorrect(int timestamp, float delta) {
         cur->isCorrected = true;
         cur = cur->next;
     }
-    cout<<"  [L"<<label<<"] Forward correction applied from T="<<timestamp<<"\n";
+    cout<< "  "<<timestamp<<"\n";
 }
 
 void DoublyList::backwardCorrect(int timestamp, float delta) {
@@ -234,7 +234,7 @@ void DoublyList::backwardCorrect(int timestamp, float delta) {
         cur->isCorrected = true;
         cur = cur->prev;
     }
-    cout<<"  [L"<<label<<"] Backward correction applied from T="<<timestamp<<"\n";
+    cout<< "  "<<timestamp<<"\n";
 }
 
 DEventNode* DoublyList::getHead() const { return head; }
@@ -284,10 +284,10 @@ void CircularList::advanceCurrent() {
 
 void CircularList::runOneCycle(int steps) const {
     if (!head) {
-        cout<<"  [L"<<label<<"] Loop is empty.\n";
+        cout<< "  ";
         return;
     }
-    cout<<"  [L"<<label<<"] Running "<<steps<<" steps of circular loop:\n";
+    cout<< "  "<<steps<<" steps of circular loop:\n";
     CEventNode* cur = head;
     for (int i = 0; i < steps; i++) {
         cout<<"  Step "<<i<<" -> Zone="<<cur->zoneID
@@ -303,7 +303,7 @@ int  CircularList::getSize()  const { return size; }
 bool CircularList::isEmpty()  const { return size == 0; }
 
 LinkedListLayer::LinkedListLayer()
-    : globalTimestamp(0), noiseThreshold(15.0f), anomalyThreshold(20.0f) {
+    : globalTimestamp(0), noiseThreshold(15.0), anomalyThreshold(20.0) {
     L1  = new SinglyList(1);
     L2  = new SinglyList(2);
     L3  = new SinglyList(3);
@@ -325,7 +325,7 @@ LinkedListLayer::~LinkedListLayer() {
 
 void LinkedListLayer::init() {
     int zones[]  = {1, 2, 3, 4, 5};
-    float vals[] = {25.0f, 26.0f, 24.0f, 27.0f, 25.0f};
+    float vals[] = {25.0, 26.0, 24.0, 27.0, 25.0};
 
     for (int i = 0; i < 5; i++) {
         L1->insertTail(zones[i], vals[i], globalTimestamp);
@@ -340,14 +340,14 @@ void LinkedListLayer::init() {
         globalTimestamp++;
     }
 
-    cout<<"  [INIT] Linked list layer initialised with 5 baseline events.\n";
+    cout<<"  Linked list layer initialised with 5 baseline events.\n";
 }
 
 void LinkedListLayer::storeEvent(int zoneID, float value) {
     int ts = globalTimestamp++;
 
     L1->insertTail(zoneID, value, ts);
-    cout<<"  [L1] Raw event stored: Zone="<<zoneID<<" Val="<<value<<" T="<<ts<<"\n";
+    cout<<"  Raw event stored: Zone="<<zoneID<<" Val="<<value<<" T="<<ts<<"\n";
 
     bool noisy = false;
     EventNode* prev = L2->getTail();
@@ -359,16 +359,16 @@ void LinkedListLayer::storeEvent(int zoneID, float value) {
         L4->insertTail(zoneID, value, ts);
         L5->insertTail(zoneID, value, ts);
         L6->insertTail(zoneID, value, ts);
-        cout<<"  [L2] Verified and stored.\n";
+        cout<<"  Verified and stored.\n";
     } else {
-        cout<<"  [NOISE] Event T="<<ts<<" flagged as noise, not added to L2.\n";
+        cout<<"  Event T="<<ts<<" flagged as noise, not added to L2.\n";
     }
 
-    float baseline = 25.0f;
+    float baseline = 25.0;
     if (detectAnomaly(value, baseline)) {
         L3->insertTail(zoneID, value, ts);
         L3->markAnomaly(ts);
-        cout<<"  [L3] Anomaly detected and stored: Zone="<<zoneID<<" Val="<<value<<"\n";
+        cout<<"  Anomaly detected and stored: Zone="<<zoneID<<" Val="<<value<<"\n";
         triggerEmergencyLoop(zoneID, value);
     }
 
@@ -376,68 +376,68 @@ void LinkedListLayer::storeEvent(int zoneID, float value) {
 }
 
 void LinkedListLayer::traverseForward() const {
-    cout<<"\n  [FORWARD] L1 Raw Stream:\n";
+    cout<<"\n  L1 Raw Stream:\n";
     divider();
     L1->traverseForward();
-    cout<<"\n  [FORWARD] L2 Verified Stream:\n";
+    cout<<"\n  L2 Verified Stream:\n";
     divider();
     L2->traverseForward();
-    cout<<"\n  [FORWARD] L4 Correction Chain:\n";
+    cout<<"\n  L4 Correction Chain:\n";
     divider();
     L4->traverseForward();
 }
 
 void LinkedListLayer::traverseBackward() const {
-    cout<<"\n  [BACKWARD] L5 Backward Correction Chain:\n";
+    cout<<"\n  L5 Backward Correction Chain:\n";
     divider();
     L5->traverseBackward();
-    cout<<"\n  [BACKWARD] L6 Sync Chain:\n";
+    cout<<"\n  L6 Sync Chain:\n";
     divider();
     L6->traverseBackward();
 }
 
 void LinkedListLayer::circularMonitoring() {
-    cout<<"\n  [CIRCULAR] L7 Local Monitoring Loop:\n";
+    cout<<"\n  L7 Local Monitoring Loop:\n";
     divider();
     L7->runOneCycle(L7->getSize());
 
-    cout<<"\n  [CIRCULAR] L8 System-wide Monitoring Loop:\n";
+    cout<<"\n  L8 System-wide Monitoring Loop:\n";
     divider();
     L8->runOneCycle(L8->getSize() < 5 ? L8->getSize() : 5);
 
-    cout<<"\n  [CIRCULAR] L10 Stability Loop:\n";
+    cout<<"\n  L10 Stability Loop:\n";
     divider();
     L10->runOneCycle(L10->getSize());
 }
 
 void LinkedListLayer::restoreLastStable() {
-    cout<<"\n  [RESTORE] Scanning L5 backward for last stable state...\n";
+    cout<<"\n  Scanning L5 backward for last stable state...\n";
     divider();
 
     DEventNode* cur = L5->getTail();
     while (cur) {
         if (!cur->isCorrected) {
-            cout<<"  [STABLE] Found: Zone="<<cur->zoneID
+            cout<<"  Found: Zone="<<cur->zoneID
                 <<" Val="<<cur->value
                 <<" T="<<cur->timestamp<<"\n";
-            cout<<"  [RESTORE] System restored to T="<<cur->timestamp<<"\n";
+            cout<<"  System restored to T="<<cur->timestamp<<"\n";
             return;
         }
         cur = cur->prev;
     }
-    cout<<"  [RESTORE] No stable state found. Using baseline (25.0C).\n";
+    cout<<"  No stable state found. Using baseline.\n";
 }
 
 void LinkedListLayer::correctEvent(int timestamp, float newValue) {
     L4->correctNode(timestamp, newValue);
-    float delta = 0.5f;
+    float delta = 0.5;
     L4->forwardCorrect(timestamp, delta);
     L5->backwardCorrect(timestamp, -delta);
     syncAllChains();
 }
 
 void LinkedListLayer::syncAllChains() {
-    cout<<"  [SYNC] Synchronising L4, L5, L6 chains...\n";
+    cout<<"  Synchronising L4, L5, L6 chains...\n";
     DEventNode* cur4 = L4->getHead();
     DEventNode* cur6 = L6->getHead();
     while (cur4 && cur6) {
@@ -445,18 +445,18 @@ void LinkedListLayer::syncAllChains() {
         cur4 = cur4->next;
         cur6 = cur6->next;
     }
-    cout<<"  [SYNC] All chains synchronised.\n";
+    cout<<"  All chains synchronised.\n";
 }
 
 void LinkedListLayer::triggerEmergencyLoop(int zoneID, float value) {
     int ts = globalTimestamp++;
     L9->insertNode(zoneID, value, ts);
-    cout<<"  [L9] Emergency loop triggered for Zone="<<zoneID<<"\n";
+    cout<<"  Emergency loop triggered for Zone="<<zoneID<<"\n";
     L9->runOneCycle(L9->getSize() < 3 ? L9->getSize() : 3);
 }
 
 void LinkedListLayer::runStabilityCheck() {
-    cout<<"\n  [L10] Stability check across all monitored zones:\n";
+    cout<<"\n  Stability check across all monitored zones:\n";
     divider();
     L10->runOneCycle(L10->getSize());
 }

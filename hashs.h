@@ -2,8 +2,8 @@
 #include <iostream>
 using namespace std;
 
-const int HASH_TABLE_SIZE = 13;
-const int CACHE_SIZE = 5;
+const int hashSize = 13;
+const int cacheSize = 5;
 
 struct ZoneData {
     int   zoneID;
@@ -33,9 +33,9 @@ struct CacheEntry {
 
 class HashLayer {
 private:
-    ZoneData   primaryTable[HASH_TABLE_SIZE];
-    ChainNode* collisionTable[HASH_TABLE_SIZE];
-    CacheEntry cache[CACHE_SIZE];
+    ZoneData   primaryTable[hashSize];
+    ChainNode* collisionTable[hashSize];
+    CacheEntry cache[cacheSize];
     int        cacheHead;
 
     void divider() const;

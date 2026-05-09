@@ -7,17 +7,14 @@ struct TreeNode {
     int    nodeID;
     int    zoneID;
     float  riskScore;
-    char   label[32];
+    string label;
     bool   isActive;
     TreeNode* left;
     TreeNode* right;
 
-    TreeNode(int nid, int zid, float risk, const char* lbl)
-        : nodeID(nid), zoneID(zid), riskScore(risk),
+    TreeNode(int nid, int zid, float risk, const string& lbl)
+        : nodeID(nid), zoneID(zid), riskScore(risk), label(lbl),
           isActive(true), left(nullptr), right(nullptr) {
-        int i = 0;
-        while (lbl[i] && i < 31) { label[i] = lbl[i]; i++; }
-        label[i] = '\0';
     }
 };
 
@@ -34,7 +31,7 @@ public:
     DecisionTree(int lbl);
     ~DecisionTree();
 
-    void      insert(int nodeID, int zoneID, float risk, const char* lbl);
+    void      insert(int nodeID, int zoneID, float risk, const string& lbl);
     void      display() const;
     float     getRisk(int zoneID) const;
     TreeNode* search(int zoneID) const;

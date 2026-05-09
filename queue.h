@@ -2,7 +2,7 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_QUEUE_SIZE = 50;
+const int maxQSize = 50;
 
 struct Task {
     int   taskID;
@@ -22,7 +22,7 @@ struct Task {
 
 class SimpleQueue {
 private:
-    Task data[MAX_QUEUE_SIZE];
+    Task data[maxQSize];
     int  front;
     int  rear;
     int  count;
@@ -44,7 +44,7 @@ public:
 
 class PriorityQueue {
 private:
-    Task data[MAX_QUEUE_SIZE];
+    Task data[maxQSize];
     int  count;
     int  label;
 

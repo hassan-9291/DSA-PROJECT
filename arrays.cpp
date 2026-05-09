@@ -5,9 +5,9 @@ void ArrayLayer::divider() const {
 }
 
 void ArrayLayer::zoneToGrid(int zoneID, int& row, int& col) const {
-    int idx = (zoneID - 1) % (GRID_ROWS * GRID_COLS);
-    row = idx / GRID_COLS;
-    col = idx % GRID_COLS;
+    int idx = (zoneID - 1) % (rowsNum * colsNum);
+    row = idx / colsNum;
+    col = idx % colsNum;
 }
 
 bool ArrayLayer::isNoise(float newVal, float prevVal) const {
@@ -17,9 +17,9 @@ bool ArrayLayer::isNoise(float newVal, float prevVal) const {
 }
 
 bool ArrayLayer::isOutOfRange(float temp, float smoke, float wind) const {
-    if (temp < -10.0f || temp > 100.0f) return true;
-    if (smoke < 0.0f  || smoke > 100.0f) return true;
-    if (wind < 0.0f   || wind > 200.0f) return true;
+    if (temp < -10.0 || temp > 100.0) return true;
+    if (smoke < 0.0  || smoke > 100.0) return true;
+    if (wind < 0.0   || wind > 200.0) return true;
     return false;
 }
 
@@ -39,11 +39,11 @@ void ArrayLayer::printReading(const SensorReading& r) const {
 }
 
 void ArrayLayer::init() {
-    float defaultTemps[MAX_ZONES]    = {25,26,24,25,27,26,25,24,26,25};
-    float defaultSmoke[MAX_ZONES]    = {0,0,0,0,0,0,0,0,0,0};
-    float defaultHumidity[MAX_ZONES] = {60,62,58,60,61,59,60,63,57,60};
+    float defaultTemps[numZones]    = {25,26,24,25,27,26,25,24,26,25};
+    float defaultSmoke[numZones]    = {0,0,0,0,0,0,0,0,0,0};
+    float defaultHumidity[numZones] = {60,62,58,60,61,59,60,63,57,60};
 
-    for (int i = 0; i < MAX_ZONES; i++) {
+    for (int i = 0; i < numZones; i++) {
         baselineTemp[i]     = defaultTemps[i];
         baselineSmoke[i]    = defaultSmoke[i];
         baselineHumidity[i] = defaultHumidity[i];
@@ -56,38 +56,37 @@ void ArrayLayer::init() {
         zoneConditions[i].anomaly     = false;
     }
 
-    for (int r = 0; r < GRID_ROWS; r++) {
-        for (int c = 0; c < GRID_COLS; c++) {
-            baselineGrid[r][c] = 25.0f;
-            liveGrid[r][c]     = 0.0f;
+    for (int r = 0; r < rowsNum; r++) {
+        for (int c = 0; c < colsNum; c++) {
+            baselineGrid[r][c] = 25.0;
+            liveGrid[r][c]     = 0.0;
             cellHasData[r][c]  = false;
         }
     }
 
     streamCount = 0;
     streamHead  = 0;
-
-    cout<<"  [INIT] Array layer initialised with baseline data for "
-        <<MAX_ZONES<<" zones.\n";
+    cout<<"  Array layer initialised with baseline data for "
+        <<numZones<<" zones.\n";
 }
 
 void ArrayLayer::addSensorReading(int zoneID, float temp, float smoke, float wind) {
-    if (zoneID < 1 || zoneID > MAX_ZONES) {
-        cout<<"  [ERROR] Zone ID "<<zoneID<<" is out of range (1-"<<MAX_ZONES<<").\n";
+    if (zoneID < 1 || zoneID > numZones) {
+        cout<<"  Zone ID "<<zoneID<<" is out of range (1-"<<numZones<<").\n";
         return;
     }
 
-    int idx = streamCount % MAX_READINGS;
+    int idx = streamCount % maxReads;
     sensorStream[idx] = SensorReading(zoneID, temp, smoke, wind);
 
     if (isOutOfRange(temp, smoke, wind)) {
         sensorStream[idx].isValid = false;
-        cout<<"  [REJECTED] Reading for Zone "<<zoneID<<" is out of physical range.\n";
+        cout<<"  Reading for Zone "<<zoneID<<" is out of physical range.\n";
     } else {
         if (streamCount > 0) {
-            int prevIdx = (streamCount - 1) % MAX_READINGS;
+            int prevIdx = (streamCount - 1) % maxReads;
             if (isNoise(temp, sensorStream[prevIdx].temperature)) {
-                cout<<"  [WARNING] Sudden temperature spike detected for Zone "<<zoneID<<".\n";
+                cout<<"  Sudden temperature spike detected for Zone "<<zoneID<<".\n";
             }
         }
 
@@ -96,7 +95,7 @@ void ArrayLayer::addSensorReading(int zoneID, float temp, float smoke, float win
         zoneConditions[zoneID - 1].fireRisk    = isAnomaly(temp, smoke, zoneConditions[zoneID-1].humidity);
         zoneConditions[zoneID - 1].anomaly     = isAnomaly(temp, smoke, zoneConditions[zoneID-1].humidity);
 
-        cout<<"  [STORED] ";
+        cout<<"  ";
         printReading(sensorStream[idx]);
     }
 
@@ -105,14 +104,14 @@ void ArrayLayer::addSensorReading(int zoneID, float temp, float smoke, float win
 
 void ArrayLayer::storeDynamic() {
     if (streamCount == 0) {
-        cout<<"  [INFO] No sensor readings in stream yet.\n";
+        cout<<"  No sensor readings in stream yet.\n";
         return;
     }
 
-    cout<<"  [A4] Mapping sensor stream to live grid matrix...\n";
+    cout<<"  Mapping sensor stream to live grid matrix...\n";
     divider();
 
-    int total = streamCount < MAX_READINGS ? streamCount : MAX_READINGS;
+    int total = streamCount < maxReads ? streamCount : maxReads;
     int mapped = 0;
 
     for (int i = 0; i < total; i++) {
@@ -125,21 +124,21 @@ void ArrayLayer::storeDynamic() {
         }
     }
 
-    cout<<"  [OK] "<<mapped<<" valid readings mapped to A4 grid.\n";
+    cout<<"  "<<mapped<<" valid readings mapped to A4 grid.\n";
 }
 
 void ArrayLayer::compareWithBaseline() {
     if (streamCount == 0) {
-        cout<<"  [INFO] No readings to compare.\n";
+        cout<<" No readings to compare.\n";
         return;
     }
 
-    cout<<"  [A1 vs A2] Comparing live stream with static baseline...\n";
+    cout<<"  Comparing live stream with static baseline...\n";
     divider();
     cout<<"  "<<"Zone"<<"  "<<"Baseline"<<"  "<<"Live"<<"  "<<"Deviation"<<"  "<<"Status\n";
     divider();
 
-    int total = streamCount < MAX_READINGS ? streamCount : MAX_READINGS;
+    int total = streamCount < maxReads ? streamCount : maxReads;
 
     for (int i = 0; i < total; i++) {
         if (!sensorStream[i].isValid) continue;
@@ -159,14 +158,14 @@ void ArrayLayer::compareWithBaseline() {
 
 void ArrayLayer::validateAndFilter() {
     if (streamCount == 0) {
-        cout<<"  [INFO] No readings to validate.\n";
+        cout<<"  No readings to validate.\n";
         return;
     }
 
-    cout<<"  [VALIDATE] Running noise and range checks on A2 stream...\n";
+    cout<<"  Running noise and range checks on A2 stream...\n";
     divider();
 
-    int total   = streamCount < MAX_READINGS ? streamCount : MAX_READINGS;
+    int total   = streamCount < maxReads ? streamCount : maxReads;
     int valid   = 0;
     int invalid = 0;
 
@@ -179,31 +178,31 @@ void ArrayLayer::validateAndFilter() {
 
         if (i > 0 && isNoise(sensorStream[i].temperature,
                               sensorStream[i-1].temperature)) {
-            cout<<"  [NOISE] Reading "<<i<<" Zone "<<sensorStream[i].zoneID
-                <<" flagged (sudden jump).\n";
+            cout<<"  Reading "<<i<<" Zone "<<sensorStream[i].zoneID
+                <<" flagged.\n";
         }
 
         if (sensorStream[i].isValid) valid++;
         else                         invalid++;
     }
 
-    cout<<"  [RESULT] Valid: "<<valid<<" | Invalid: "<<invalid<<"\n";
+    cout<<"  Valid: "<<valid<<" | Invalid: "<<invalid<<"\n";
 }
 
 void ArrayLayer::display1DTimeSeries() const {
     if (streamCount == 0) {
-        cout<<"  [INFO] No time series data available.\n";
+        cout<<"  No time series data available.\n";
         return;
     }
 
-    cout<<"  [A2] 1D Sensor Stream (Time Series - Temperature)\n";
+    cout<<"  1D Sensor Stream\n";
     divider();
 
-    int total = streamCount < MAX_READINGS ? streamCount : MAX_READINGS;
+    int total = streamCount < maxReads ? streamCount : maxReads;
 
     cout<<"  Index | ";
     for (int i = 0; i < total; i++)
-        cout<<"["<<i<<"] ";
+        cout<< "  ";
     cout<<"\n";
 
     cout<<"  Temp  | ";
@@ -218,56 +217,56 @@ void ArrayLayer::display1DTimeSeries() const {
 }
 
 void ArrayLayer::spatialInterpolation() {
-    cout<<"  [INTERP] Filling empty grid cells using neighbour average...\n";
+    cout<<"  Filling empty grid cells using neighbour average...\n";
 
-    for (int r = 0; r < GRID_ROWS; r++) {
-        for (int c = 0; c < GRID_COLS; c++) {
+    for (int r = 0; r < rowsNum; r++) {
+        for (int c = 0; c < colsNum; c++) {
             if (cellHasData[r][c]) continue;
 
-            float sum   = 0.0f;
+            float sum   = 0.0;
             int   count = 0;
 
             if (r > 0           && cellHasData[r-1][c]) { sum += liveGrid[r-1][c]; count++; }
-            if (r < GRID_ROWS-1 && cellHasData[r+1][c]) { sum += liveGrid[r+1][c]; count++; }
+            if (r < rowsNum-1 && cellHasData[r+1][c]) { sum += liveGrid[r+1][c]; count++; }
             if (c > 0           && cellHasData[r][c-1]) { sum += liveGrid[r][c-1]; count++; }
-            if (c < GRID_COLS-1 && cellHasData[r][c+1]) { sum += liveGrid[r][c+1]; count++; }
+            if (c < colsNum-1 && cellHasData[r][c+1]) { sum += liveGrid[r][c+1]; count++; }
 
             if (count > 0) {
                 liveGrid[r][c]    = sum / count;
                 cellHasData[r][c] = true;
-                cout<<"  [FILL] Cell ["<<r<<"]["<<c<<"] = "<<liveGrid[r][c]<<"C\n";
+                cout<< "  "<<c<<"] = "<<liveGrid[r][c]<<"C\n";
             } else {
                 liveGrid[r][c] = baselineGrid[r][c];
-                cout<<"  [DEFAULT] Cell ["<<r<<"]["<<c<<"] = baseline "<<baselineGrid[r][c]<<"C\n";
+                cout<< "  "<<c<<"] = baseline "<<baselineGrid[r][c]<<"C\n";
             }}}}
 
 void ArrayLayer::display2DMatrix() {
     storeDynamic();
     spatialInterpolation();
 
-    cout<<"\n  [A3] Static Baseline Grid (2D Matrix)\n";
+    cout<<"\n  Static Baseline Grid\n";
     divider();
     cout<<"       ";
-    for (int c = 0; c < GRID_COLS; c++)
+    for (int c = 0; c < colsNum; c++)
         cout<<"  C"<<c<<"  ";
     cout<<"\n";
 
-    for (int r = 0; r < GRID_ROWS; r++) {
+    for (int r = 0; r < rowsNum; r++) {
         cout<<"  R"<<r<<" |";
-        for (int c = 0; c < GRID_COLS; c++)
+        for (int c = 0; c < colsNum; c++)
             cout<<"  "<<baselineGrid[r][c]<<" ";
         cout<<"\n";}
 
-    cout<<"\n  [A4] Live Terrain Grid (2D Matrix)\n";
+    cout<<"\n  Live Terrain Grid\n";
     divider();
     cout<<"       ";
-    for (int c = 0; c < GRID_COLS; c++)
+    for (int c = 0; c < colsNum; c++)
         cout<<"  C"<<c<<"  ";
     cout<<"\n";
 
-    for (int r = 0; r < GRID_ROWS; r++) {
+    for (int r = 0; r < rowsNum; r++) {
         cout<<"  R"<<r<<" |";
-        for (int c = 0; c < GRID_COLS; c++) {
+        for (int c = 0; c < colsNum; c++) {
             cout<<"  ";
             if (liveGrid[r][c] > TEMP_FIRE_THRESHOLD)
                 cout<<"!"<<liveGrid[r][c];
@@ -277,47 +276,46 @@ void ArrayLayer::display2DMatrix() {
         }
         cout<<"\n";
     }
-    cout<<"  (! = fire risk zone)\n";
+    cout<<"\n";
 
     boundaryDetection();
 }
 
 void ArrayLayer::boundaryDetection() const {
-    cout<<"\n  [BOUNDARY] Scanning for sharp temperature boundaries...\n";
+    cout<<"\n  Scanning for sharp temperature boundaries...\n";
     divider();
 
     bool found = false;
-    for (int r = 0; r < GRID_ROWS; r++) {
-        for (int c = 0; c < GRID_COLS; c++) {
-            if (c < GRID_COLS - 1) {
+    for (int r = 0; r < rowsNum; r++) {
+        for (int c = 0; c < colsNum; c++) {
+            if (c < colsNum - 1) {
                 float diff = liveGrid[r][c] - liveGrid[r][c+1];
                 if (diff < 0) diff = -diff;
-                if (diff > 10.0f) {
-                    cout<<"  [BOUNDARY] Between ["<<r<<"]["<<c<<"] and ["
-                        <<r<<"]["<<c+1<<"] diff="<<diff<<"C\n";
+                if (diff > 10.0) {
+                    cout<< "  "<<c<< "  "<<c+1<<"] diff="<<diff<<"C\n";
                     found = true;
                 }
             }
-            if (r < GRID_ROWS - 1) {
+            if (r < rowsNum - 1) {
                 float diff = liveGrid[r][c] - liveGrid[r+1][c];
                 if (diff < 0) diff = -diff;
-                if (diff > 10.0f) {
-                    cout<<"  [BOUNDARY] Between ["<<r<<"]["<<c<<"] and ["
-                        <<r+1<<"]["<<c<<"] diff="<<diff<<"C\n";
+                if (diff > 10.0) {
+                    cout<< "  "<<c<<"] and ["
+                        <<r+1<< "  "<<diff<<"C\n";
                     found = true;
                 }}}}
 
     if (!found)
-        cout<<"  [OK] No sharp boundaries detected.\n";
+        cout<<"  No sharp boundaries detected.\n";
 }
 
 void ArrayLayer::displayZoneConditions() const {
-    cout<<"  [ZONES] Current Zone Condition Summary\n";
+    cout<<"  Current Zone Condition Summary\n";
     divider();
     cout<<"  Zone | Temp   | Smoke  | Humidity | FireRisk | Anomaly\n";
     divider();
 
-    for (int i = 0; i < MAX_ZONES; i++) {
+    for (int i = 0; i < numZones; i++) {
         const ZoneCondition& z = zoneConditions[i];
         cout<<"  Z"<<z.zoneID
             <<"   | "<<z.temperature<<"C"
@@ -329,27 +327,27 @@ void ArrayLayer::displayZoneConditions() const {
 }
 
 float ArrayLayer::getTemperature(int zoneID) const {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return 0.0f;
+    if (zoneID < 1 || zoneID > numZones) return 0.0;
     return zoneConditions[zoneID - 1].temperature;
 }
 
 float ArrayLayer::getSmokeLevel(int zoneID) const {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return 0.0f;
+    if (zoneID < 1 || zoneID > numZones) return 0.0;
     return zoneConditions[zoneID - 1].smokeLevel;
 }
 
 float ArrayLayer::getHumidity(int zoneID) const {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return 0.0f;
+    if (zoneID < 1 || zoneID > numZones) return 0.0;
     return zoneConditions[zoneID - 1].humidity;
 }
 
 bool ArrayLayer::getFireRisk(int zoneID) const {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return false;
+    if (zoneID < 1 || zoneID > numZones) return false;
     return zoneConditions[zoneID - 1].fireRisk;
 }
 
 float ArrayLayer::getBaselineTemp(int zoneID) const {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return 25.0f;
+    if (zoneID < 1 || zoneID > numZones) return 25.0;
     return baselineTemp[zoneID - 1];
 }
 
@@ -358,7 +356,7 @@ int ArrayLayer::getStreamCount() const {
 }
 
 const SensorReading* ArrayLayer::getLatestReading(int zoneID) const {
-    int total = streamCount < MAX_READINGS ? streamCount : MAX_READINGS;
+    int total = streamCount < maxReads ? streamCount : maxReads;
     for (int i = total - 1; i >= 0; i--) {
         if (sensorStream[i].zoneID == zoneID && sensorStream[i].isValid)
             return &sensorStream[i];
@@ -367,7 +365,7 @@ const SensorReading* ArrayLayer::getLatestReading(int zoneID) const {
 }
 
 void ArrayLayer::setHumidity(int zoneID, float humidity) {
-    if (zoneID < 1 || zoneID > MAX_ZONES) return;
+    if (zoneID < 1 || zoneID > numZones) return;
     zoneConditions[zoneID - 1].humidity = humidity;
 }
 

@@ -15,49 +15,27 @@ void clearScreen() {
 }
 
 void pause() {
-    cout<<"\n  Press Enter to return to menu...";
-    int fake; 
-    cin>>fake; 
+    cout<<"\n  Enter any number to return to menu...";
+    int fakey; 
+    cin>>fakey;
 }
 
 void divider() {
     cout<<"------------------------------------------------------------\n";
 }
 
-int readInt(const string& prompt) {
+int readInt( string prompt) {
     int val;
-
-    while (true) {
-        cout<<prompt;
-
-        if (cin >> val) {
-            cin.ignore(10000, '\n');
-            return val;
-        }
-
-        cin.clear();
-        cin.ignore(10000, '\n');
-
-        cout<<"Invalid input. Please enter a number.\n";
-    }
+    cout<<prompt;
+    cin >> val;
+    return val;
 }
 
-float readFloat(const string& prompt) {
+float readFloat( string prompt) {
     float val;
-
-    while (true) {
-        cout<<prompt;
-
-        if (cin >> val) {
-            cin.ignore(10000, '\n');
-            return val;
-        }
-
-        cin.clear();
-        cin.ignore(10000, '\n');
-
-        cout<<"Invalid input. Please enter a number.\n";
-    }
+    cout<<prompt;
+    cin >> val;
+    return val;
 }
 
 ArrayLayer arrayLayer;
@@ -78,7 +56,7 @@ void menuEnvironmentalData() {
         cout<<"IFAMDS >> 1. Input Environmental Data\n";
         divider();
 
-        cout<<"1. Add Sensor Reading (Temperature, Smoke, Wind)\n";
+        cout<<"1. Add Sensor Reading\n";
         cout<<"2. Store Data in Dynamic Array\n";
         cout<<"3. Compare with Static Baseline\n";
         cout<<"4. Validate and Filter Noise\n";
@@ -90,10 +68,10 @@ void menuEnvironmentalData() {
 
         switch (choice) {
             case 1: {
-                int zone = readInt("Enter Zone ID (1-10): ");
-                float temp = readFloat("Enter Temperature (°C): ");
-                float smoke = readFloat("Enter Smoke Level (0-100): ");
-                float wind = readFloat("Enter Wind Speed (km/h): ");
+                int zone = readInt("Enter Zone ID 1-10: ");
+                float temp = readFloat("Enter Temperature: ");
+                float smoke = readFloat("Enter Smoke Level: ");
+                float wind = readFloat("Enter Wind Speed: ");
 
                 arrayLayer.addSensorReading(zone, temp, smoke, wind);
 
@@ -129,9 +107,8 @@ void menuEnvironmentalData() {
 void menuForestGrid() {
     int choice = -1;
 
-    while (choice != 0) {
+    do {
         clearScreen();
-
         divider();
         cout<<"IFAMDS >> 2. View Forest Grid Status\n";
         divider();
@@ -140,9 +117,8 @@ void menuForestGrid() {
         cout<<"2. Display 2D Forest Zone Matrix\n";
         cout<<"3. View Zone-wise Conditions\n";
         cout<<"0. Back to Main Menu\n";
-
         divider();
-
+        
         choice = readInt("Enter choice: ");
 
         switch (choice) {
@@ -150,38 +126,29 @@ void menuForestGrid() {
                 arrayLayer.display1DTimeSeries();
                 pause();
                 break;
-
             case 2:
                 arrayLayer.display2DMatrix();
-                pause();
-                break;
-
+                pause(); break;
             case 3:
-                arrayLayer.displayZoneConditions();
-                pause();
+                arrayLayer.displayZoneConditions(); pause();
                 break;
-
-            case 0:
-                break;
-
+            case 0: break;
             default:
                 cout<<"Invalid option.\n";
                 pause();
         }
-    }
+    } while(choice != 0);
 }
 
 void menuEventMemory() {
     int choice = -1;
 
     while (choice != 0) {
-        clearScreen();
-
         divider();
         cout<<"IFAMDS >> 3. Event Memory System\n";
         divider();
 
-        cout<<"1. Store Event (Linked List)\n";
+        cout<<"1. Store Event\n";
         cout<<"2. Traverse Event History Forward\n";
         cout<<"3. Traverse Event History Backward\n";
         cout<<"4. Circular Event Monitoring\n";
@@ -241,10 +208,10 @@ void menuFireControl() {
         cout<<"IFAMDS >> 4. Fire Detection and Control\n";
         divider();
 
-        cout<<"1. Detect Fire Risk (Threshold Check)\n";
+        cout<<"1. Detect Fire Risk\n";
         cout<<"2. Trigger Emergency Alert\n";
         cout<<"3. Priority-Based Fire Response\n";
-        cout<<"4. Simulate Fire Spread (Graph BFS)\n";
+        cout<<"4. Simulate Fire Spread\n";
         cout<<"5. Allocate Firefighting Resources\n";
         cout<<"0. Back to Main Menu\n";
 
@@ -255,20 +222,16 @@ void menuFireControl() {
         switch (choice) {
             case 1: {
                 int zone = readInt("Enter Zone ID to check: ");
-
                 treeLayer.detectFireRisk(zone, arrayLayer);
-
-                pause();
-                break;}
-
+                cout<<"\n  Press Enter to return to menu..."; int dummy; cin>>dummy;
+                break;
+            }
             case 2: {
                 int zone = readInt("Enter Zone ID for emergency: ");
-
                 queueLayer.triggerEmergency(zone);
-
                 pause();
-                break;}
-
+                break;
+            }
             case 3:
                 queueLayer.priorityFireResponse();
                 pause();
@@ -305,10 +268,10 @@ void menuTaskScheduling() {
         cout<<"IFAMDS >> 5. Task Scheduling System\n";
         divider();
 
-        cout<<"1. Add Routine Task (Queue)\n";
+        cout<<"1. Add Routine Task\n";
         cout<<"2. Add Surveillance Task\n";
-        cout<<"3. Add Emergency Task (Priority Queue)\n";
-        cout<<"4. Process Tasks (FIFO / Priority)\n";
+        cout<<"3. Add Emergency Task\n";
+        cout<<"4. Process Tasks\n";
         cout<<"5. Pause and Resume Tasks\n";
         cout<<"0. Back to Main Menu\n";
 
@@ -430,10 +393,10 @@ void menuSpatialRouting() {
         cout<<"IFAMDS >> 7. Spatial Routing System\n";
         divider();
 
-        cout<<"1. Load Graph (Adjacency List)\n";
-        cout<<"2. Load Graph (Adjacency Matrix)\n";
-        cout<<"3. BFS Traversal (Fire Spread)\n";
-        cout<<"4. DFS Traversal (Deep Analysis)\n";
+        cout<<"1. Load Graph\n";
+        cout<<"2. Load Graph\n";
+        cout<<"3. BFS Traversal\n";
+        cout<<"4. DFS Traversal\n";
         cout<<"5. Compute Safe Path\n";
         cout<<"6. Update Blocked Routes\n";
         cout<<"0. Back to Main Menu\n";
@@ -504,8 +467,8 @@ void menuHashAccess() {
         cout<<"IFAMDS >> 8. Hash-Based Fast Access System\n";
         divider();
 
-        cout<<"1. Insert Data (Hash Table)\n";
-        cout<<"2. Retrieve Data (O(1) Access)\n";
+        cout<<"1. Insert Data\n";
+        cout<<"2. Retrieve Data\n";
         cout<<"3. Handle Collisions\n";
         cout<<"4. Update Cache\n";
         cout<<"5. View Index Table\n";
@@ -517,7 +480,7 @@ void menuHashAccess() {
 
         switch (choice) {
             case 1: {
-                int zone = readInt("Enter Zone ID (key): ");
+                int zone = readInt("Enter Zone ID: ");
                 float temp = readFloat("Enter Temperature: ");
                 float smoke = readFloat("Enter Smoke Level: ");
 
@@ -625,12 +588,12 @@ void menuScenarios() {
         cout<<"IFAMDS >> 10. Scenario Simulation\n";
         divider();
 
-        cout<<"1. Scenario 1 - Cascading Fire & Resource Conflict\n";
-        cout<<"2. Scenario 2 - Sensor Failure & System Reconstruction\n";
+        cout<<"1. Scenario 1 - Cascading Fire  Resource Conflict\n";
+        cout<<"2. Scenario 2 - Sensor Failure  System Reruction\n";
         cout<<"3. Scenario 3 - Multi-Factor Anomaly Escalation\n";
-        cout<<"4. Scenario 4 - System Overload & Load Redistribution\n";
+        cout<<"4. Scenario 4 - System Overload  Load Redistribution\n";
         cout<<"5. Scenario 5 - Global Multi-Zone Emergency Sync\n";
-        cout<<"6. Run Full System Simulation (All Scenarios)\n";
+        cout<<"6. Run Full System Simulation\n";
         cout<<"0. Back to Main Menu\n";
 
         divider();
@@ -669,7 +632,8 @@ void menuScenarios() {
                 break;
 
             case 6:
-                cout<<"\n Running Full System Simulation...\n";
+
+                cout<<"\n  Running Full System Simulation...\n";
 
                 divider();
 
@@ -706,7 +670,7 @@ void printBanner() {
 
     divider();
 
-    cout<<"IFAMDS - Intelligent Forest Advisory & Multi-Structure Decision System\n";
+    cout<<"IFAMDS - Intelligent Forest Advisory  Multi-Structure Decision System\n";
 
     divider();
 }

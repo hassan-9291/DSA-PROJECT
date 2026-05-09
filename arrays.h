@@ -3,16 +3,16 @@
 using namespace std;
 
 
-const int MAX_ZONES = 10;
-const int MAX_READINGS = 50;
+const int numZones = 10;
+const int maxReads = 50;
 
-const int GRID_ROWS = 4;
-const int GRID_COLS = 4;
+const int rowsNum = 4;
+const int colsNum = 4;
 
-const float TEMP_FIRE_THRESHOLD  = 45.0f;
-const float SMOKE_FIRE_THRESHOLD = 70.0f;
-const float HUMIDITY_DRY_LIMIT   = 20.0f;
-const float NOISE_DELT= 15.0f;
+const float TEMP_FIRE_THRESHOLD  = 45.0;
+const float SMOKE_FIRE_THRESHOLD = 70.0;
+const float HUMIDITY_DRY_LIMIT   = 20.0;
+const float NOISE_DELT= 15.0;
 
 struct SensorReading {
     int zoneID;
@@ -34,27 +34,27 @@ struct ZoneCondition {
     bool fireRisk;
     bool anomaly;
 
-    ZoneCondition() : zoneID(0),  temperature(25.0f),smokeLevel(0.0f),humidity(60.0f),fireRisk(false),anomaly(false) {}
+    ZoneCondition() : zoneID(0),  temperature(25.0),smokeLevel(0.0),humidity(60.0),fireRisk(false),anomaly(false) {}
 };
 
 class ArrayLayer {
 private:
 
-    float baselineTemp[MAX_ZONES];
-    float baselineSmoke[MAX_ZONES];
-    float baselineHumidity[MAX_ZONES];
+    float baselineTemp[numZones];
+    float baselineSmoke[numZones];
+    float baselineHumidity[numZones];
 
-    SensorReading sensorStream[MAX_READINGS];
+    SensorReading sensorStream[maxReads];
 
     int streamCount;
     int streamHead;
 
-    float baselineGrid[GRID_ROWS][GRID_COLS];
+    float baselineGrid[rowsNum][colsNum];
 
-    float liveGrid[GRID_ROWS][GRID_COLS];
-    bool cellHasData[GRID_ROWS][GRID_COLS];
+    float liveGrid[rowsNum][colsNum];
+    bool cellHasData[rowsNum][colsNum];
 
-    ZoneCondition zoneConditions[MAX_ZONES];
+    ZoneCondition zoneConditions[numZones];
 
     void zoneToGrid(int zoneID, int& row, int& col) const;
 

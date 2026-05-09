@@ -4,29 +4,28 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_METRICS = 10;
+const int maxMetrics = 10;
 
 struct ModuleMetric {
-    char  name[32];
+    string name;
     float latency;
     int   taskLoad;
     bool  isBottleneck;
 
     ModuleMetric() : latency(0), taskLoad(0), isBottleneck(false) {
-        name[0] = '\0';
     }
 };
 
 class MonitorLayer {
 private:
-    ModuleMetric metrics[MAX_METRICS];
+    ModuleMetric metrics[maxMetrics];
     int          metricCount;
     float        totalLatency;
     int          operationCount;
     bool         optimized;
 
     void divider() const;
-    void setMetric(int idx, const char* name, float latency, int load);
+    void setMetric(int idx, const string& name, float latency, int load);
 
 public:
     MonitorLayer();

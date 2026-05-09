@@ -2,8 +2,8 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_NODES   = 10;
-const int INF_COST    = 99999;
+const int totalNodes   = 10;
+const int infinity    = 99999;
 
 struct AdjNode {
     int      zoneID;
@@ -17,11 +17,11 @@ struct AdjNode {
 
 class GraphLayer {
 private:
-    AdjNode* adjList[MAX_NODES];
-    float    adjMatrix[MAX_NODES][MAX_NODES];
-    float    fireLevel[MAX_NODES];
-    bool     visited[MAX_NODES];
-    bool     blocked[MAX_NODES];
+    AdjNode* adjList[totalNodes];
+    float    adjMatrix[totalNodes][totalNodes];
+    float    fireLevel[totalNodes];
+    bool     visited[totalNodes];
+    bool     blocked[totalNodes];
     int      nodeCount;
 
     void divider() const;
